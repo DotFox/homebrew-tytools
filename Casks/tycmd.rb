@@ -15,6 +15,17 @@ cask "tycmd" do
 
   binary "tycmd"
 
+  # Strip the Gatekeeper quarantine attribute that Homebrew propagates
+  # from the downloaded DMG. Without this, macOS blocks the unsigned
+  # upstream binary on first run with a "tycmd cannot be verified"
+  # dialog. The sha256 stanza above already gives us tamper detection.
+  postflight do
+    system_command "/usr/bin/xattr",
+                   args:         ["-d", "com.apple.quarantine", staged_path/"tycmd"],
+                   must_succeed: false,
+                   print_stderr: false
+  end
+
   zap trash: "~/Library/Preferences/org.koromix.tycmd.plist"
 
   caveats do
